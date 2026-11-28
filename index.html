@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Route Planner – University Campus Navigation System</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#home"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="7" fill="#0a9d6b"/><path d="M8 22 12 12l6 7 4-11" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Smart Route Planner<small>University Campus Navigation System</small></span></a>
+  <nav><a href="#home" data-nav="home">Home</a><a href="#planner" data-nav="planner">Route Planner</a><a href="#about" data-nav="about">About</a></nav>
+</header>
+
+<main>
+<section id="home" class="page">
+  <div class="hero">
+    <h1>Đi đúng đường trong khuôn viên, ngay từ lần đầu.</h1>
+    <p>Chọn nơi bạn đang đứng và nơi cần đến. Hệ thống đề xuất tuyến ngắn nhất theo mét hoặc theo phút, và tìm đường vòng khi một đoạn bị chặn.</p>
+    <a class="btn primary" href="#planner">Open Route Planner</a>
+  </div>
+  <div class="features">
+    <div><b>Chọn tiêu chí</b><p>Tối ưu khoảng cách (m) hoặc thời gian (phút), không trộn lẫn.</p></div>
+    <div><b>Chặn đường</b><p>Đánh dấu đoạn đang sửa chữa, tuyến thay thế được tính lại ngay.</p></div>
+    <div><b>So sánh GBFS và A*</b><p>Xem tuyến, chi phí, số nút mở rộng và thời gian chạy trên cùng một đồ thị.</p></div>
+  </div>
+</section>
+
+<section id="planner" class="page">
+  <div class="app">
+    <aside class="side card">
+      <label for="start">Start Location</label>
+      <select id="start"></select>
+      <div class="swaprow"><button id="swap" class="btn" title="Hoán đổi điểm đi và điểm đến">⇅ Swap Locations</button></div>
+      <label for="dest">Destination</label>
+      <select id="dest"></select>
+      <fieldset><legend>Optimize by</legend>
+        <label class="radio"><input type="radio" name="crit" value="distance" checked> Distance (m)</label>
+        <label class="radio"><input type="radio" name="crit" value="time"> Travel time (min)</label>
+      </fieldset>
+      <label for="algo">Algorithm</label>
+      <select id="algo"><option value="compare">Compare Mode (GBFS + A*)</option><option value="astar">A* only</option><option value="gbfs">GBFS only</option></select>
+      <button id="find" class="btn primary wide">Find Route</button>
+      <div class="roadctl">
+        <button id="blockMode" class="btn wide" aria-pressed="false">Block Road: off</button>
+        <button id="clearBlocks" class="btn wide">Restore all roads</button>
+      </div>
+      <h3>Locations</h3>
+      <ul id="locList"></ul>
+    </aside>
+
+    <section class="center">
+      <div class="card mapcard">
+        <div id="hint" class="hint"></div>
+        <svg id="map" viewBox="0 0 800 500" role="img" aria-label="Bản đồ khuôn viên mô phỏng"></svg>
+        <div class="legend">
+          <span><i class="lg start"></i>Start</span><span><i class="lg dest"></i>Destination</span><span><i class="lg cur"></i>Current</span>
+          <span><i class="lg fro"></i>Frontier</span><span><i class="lg exp"></i>Explored</span><span><i class="lg a"></i>A* path</span><span><i class="lg g"></i>GBFS path</span><span><i class="lg blk"></i>Blocked</span>
+        </div>
+        <p class="note">Bản đồ và trọng số là dữ liệu <b>mô phỏng</b>, không phải dữ liệu giao thông thời gian thực.</p>
+      </div>
+    </section>
+
+    <section class="right">
+      <div class="card" id="info"><h3>Route Information</h3><p class="muted">Chọn hai địa điểm rồi nhấn Find Route.</p></div>
+      <div class="card" id="vizPanel">
+        <h3>Algorithm Visualization</h3>
+        <div class="vrow"><select id="vizAlgo"><option value="astar">A*</option><option value="gbfs">GBFS</option></select>
+          <button id="vRun" class="btn primary">Run</button><button id="vStep" class="btn">Step</button>
+          <button id="vPause" class="btn">Pause</button><button id="vReset" class="btn">Reset</button></div>
+        <label class="inl">Speed <input id="speed" type="range" min="1" max="10" value="4"></label>
+        <p id="vStatus" class="muted">Sẵn sàng.</p>
+        <div class="tbl"><table id="vTable"><thead><tr><th>Node</th><th>g(n)</th><th>h(n)</th><th>f(n)</th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </div>
+</section>
+
+<section id="about" class="page">
+  <div class="prose card">
+    <h2>About</h2>
+    <p>Smart Route Planner là hệ thống điều hướng trong khuôn viên đại học dành cho sinh viên mới, giảng viên và khách tham quan.</p>
+    <p><b>Dữ liệu mô phỏng.</b> Bản đồ, khoảng cách và thời gian đi bộ/đi xe được thiết kế giả lập. Hệ thống không dùng GPS, bản đồ trực tuyến hay dữ liệu giao thông thời gian thực.</p>
+    <p><b>Thuật toán.</b> Greedy Best-First Search chọn nút có h(n) nhỏ nhất, nhanh nhưng không đảm bảo tối ưu. A* dùng f(n) = g(n) + h(n) và cho tuyến tối ưu vì heuristic (khoảng cách đường chim bay) nhất quán với trọng số cạnh. Tính nhất quán được kiểm tra khi mở trang: <span id="hcheck"></span></p>
+  </div>
+</section>
+</main>
+
+<script src="js/graph.js"></script>
+<script src="js/heuristic.js"></script>
+<script src="js/priorityQueue.js"></script>
+<script src="js/pathUtils.js"></script>
+<script src="js/gbfs.js"></script>
+<script src="js/astar.js"></script>
+<script src="js/routePlanner.js"></script>
+<script src="js/visualization.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
